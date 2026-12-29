@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "captured_on": "2026-12-29",
+  "upstream_base": "9f215f3b7c00760070d196a108600cbb7b269040",
+  "files": [
+    {
+      "path": "src/Triforge.Api/Runtime/CritterCare.cs",
+      "bytes": 7395,
+      "sha256": "8a40e86530d0dbab4f8970df4e17314ade1a95197d16fdf825a829df480526dd",
+      "origin": "critters/src/Triforge.Api/Runtime/CritterCare.cs"
+    },
+    {
+      "path": "src/Triforge.Api/Runtime/CritterPage.cs",
+      "bytes": 7299,
+      "sha256": "fa2f2c43a9f9a156da359b46d01f073fed20114ab6128f9ae2fe1e2aaed2f94d",
+      "origin": "critters/src/Triforge.Api/Runtime/CritterPage.cs"
+    },
+    {
+      "path": "src/Triforge.Api/Runtime/FieldCritters.cs",
+      "bytes": 14242,
+      "sha256": "9a71badd1833d9f29aa11a944833c06b496d3e34187d0b7d40e2213c42e330a6",
+      "origin": "critters/src/Triforge.Api/Runtime/FieldCritters.cs"
+    },
+    {
+      "path": "src/Triforge.Api/Runtime/FieldCritters.Art.cs",
+      "bytes": 10023,
+      "sha256": "b03b5bc665b9e673d8bc9e6978c5457ee061e618cc1fe69c37e6195972da1081",
+      "origin": "critters/src/Triforge.Api/Runtime/FieldCritters.Art.cs"
+    },
+    {
+      "path": "src/Triforge.Api/Runtime/FieldCritters.Catching.cs",
+      "bytes": 4979,
+      "sha256": "86f3034019a5d9c50ffbe4ce370baa247d42845c19b617c6f86bc00c6cd7fbbf",
+      "origin": "critters/src/Triforge.Api/Runtime/FieldCritters.Catching.cs"
+    },
+    {
+      "path": "src/Triforge.Api/Runtime/FieldCritters.Dark.cs",
+      "bytes": 4497,
+      "sha256": "17fd59b1016373366ea721a52ea24b052b9931fd7cb2ef5ff63447b48d7ba5bf",
+      "origin": "critters/src/Triforge.Api/Runtime/FieldCritters.Dark.cs"
+    },
+    {
+      "path": "src/Triforge.Api/Runtime/FieldCritters.DarkArt.cs",
+      "bytes": 9490,
+      "sha256": "765575a5234df3d5457c1500bf016d59d138bdb9b0517b66d6286edca3088a66",
+      "origin": "critters/src/Triforge.Api/Runtime/FieldCritters.DarkArt.cs"
+    },
+    {
+      "path": "patches/AllCritters.patch",
+      "bytes": 65000,
+      "sha256": "a6041f77dd00883119c3af3360c423ad8909221f148bd9633977cc62b342d5fd",
+      "origin": "critters/AllCritters.patch"
+    },
+    {
+      "path": "patches/CritterCare.patch",
+      "bytes": 26461,
+      "sha256": "e546bdbf34f3400ea0d17e05c96fbb349538985a6cf7fdce3ab06276671670f2",
+      "origin": "critters/CritterCare.patch"
+    },
+    {
+      "path": "archive/FieldCritters.patch",
+      "bytes": 24918,
+      "sha256": "a18b2a506c0ea267db56019a29592d777a88ef8681cd3484d96832d6cc227d3c",
+      "origin": "wildkit/woodlife/FieldCritters.patch"
+    },
+    {
+      "path": "archive/DarkWildlife.patch",
+      "bytes": 24438,
+      "sha256": "862ae3d9385c9b9a2a4b5deed8bd7fd1b930d2bf85e1005e8eccc3dfc6a3d902",
+      "origin": "wildkit/nightlife/DarkWildlife.patch"
+    },
+    {
+      "path": "archive/AllWildlife.patch",
+      "bytes": 40820,
+      "sha256": "99dc09da38addd621048141cb2683709f55cc2198aa0fc4045bbf48190ce7f43",
+      "origin": "wildkit/nightlife/AllWildlife.patch"
+    },
+    {
+      "path": "licenses/Triforge-LICENSE",
+      "bytes": 1494,
+      "sha256": "de8f3f4e7a43ca30fa8556bb1c6b1f28eab11df963391109da83f09b167256e3",
+      "origin": "Triforge/LICENSE"
+    },
+    {
+      "path": "licenses/Triforge-THIRD-PARTY-NOTICES.txt",
+      "bytes": 9511,
+      "sha256": "27a270e60bc9c1152952920ef46a53360c21c111b848966974fbd26eab6ac5dd",
+      "origin": "Triforge/THIRD-PARTY-NOTICES.txt"
+    }
+  ]
+}

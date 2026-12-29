@@ -1,0 +1,9 @@
+# Keep the archived original bytes on every platform.
+src/** -text
+patches/** -text
+archive/** -text
+licenses/** -text
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.yml text eol=lf

@@ -1,0 +1,38 @@
+PASS new slot has no wildlife writes
+PASS one active Critters page
+PASS standing nearby does not capture
+PASS one catch per held net swing
+PASS second swing catches second target
+PASS nothing recaught and out of range ignored
+PASS pet protected from brewing
+PASS swap pet and protect from gifting
+PASS no villager costs no catch
+PASS Start closes inventory and pet follows
+PASS shop transition keeps the pet
+PASS facing real shopkeeper
+PASS gift waits for confirmation
+PASS gift cancelled
+PASS Sol accepted one spare fox
+PASS return from gift menu
+PASS brewing waits for confirmation
+PASS brew cancelled
+PASS one catch made one tonic
+PASS brew last spare
+PASS tonic restored health and spent one dose
+PASS healing persisted after menu
+PASS can save now
+PASS collection marks progress
+PASS save writes critters to disk
+PASS exactly one spectral fox reserved
+PASS Briar balm and named gift stored
+PASS second save slot clean
+PASS all 22 variants reserved, all duplicate recipes
+PASS return pet without losing any
+PASS all four tonics have real effects and no waste at full stats
+PASS full tonic inventory costs no critter
+PASS overflow blocked
+PASS exactly one spectral fox reserved
+PASS Briar balm and named gift stored
+PASS switching back restored clean save
+PASS engine exception count zero
+COMPLETE

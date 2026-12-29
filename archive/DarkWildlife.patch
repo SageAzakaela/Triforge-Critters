@@ -1,0 +1,437 @@
+diff --git a/src/Triforge.Api/Runtime/FieldCritters.Art.cs b/src/Triforge.Api/Runtime/FieldCritters.Art.cs
+index f8f831d..70c5075 100644
+--- a/src/Triforge.Api/Runtime/FieldCritters.Art.cs
++++ b/src/Triforge.Api/Runtime/FieldCritters.Art.cs
+@@ -7,7 +7,7 @@ internal sealed partial class FieldCritters
+ {
+     // All poses share the same ground anchor. The picture rises during a
+     // bound or a wing beat, while the shadow and the depth key stay put.
+-    private static readonly ModImage[,,] Pictures=new ModImage[(int)Kind.Tortoise+1,6,4];
++    private static readonly ModImage[,,] Pictures=new ModImage[2*((int)Kind.Tortoise+1),6,4];
+     private static readonly ModImage SmallShadow=Shadow(7),LongShadow=Shadow(10);
+     private static ModImage Shadow(int width)
+     {
+@@ -35,30 +35,33 @@ internal sealed partial class FieldCritters
+             z=(phase*(14-phase)+7)/14;
+             frame=z>1?3:2;
+         }
++        if(r.Shadow)ShadowMotion(r,x,y,ref frame,ref z);
+         if(r.Species>=Kind.Wren && r.Ink>=11)
+         {
+             var shadow=r.Species is Kind.Wren or Kind.Lizard or Kind.Squirrel || r.Air?SmallShadow:LongShadow;
+             Game.Graphics.DrawGameShadow(shadow,x-shadow.Width/2,y-1,2);
+         }
+-        var picture=Picture(r.Species,frame,(r.Ink-1)/4);
++        var picture=Picture(r.Species,frame,(r.Ink-1)/4,r.Shadow);
+         Game.Graphics.DrawWorldStanding(picture,0,x-12,y-17-z,y,flipX:r.Right);
+     }
+ 
+-    internal static ModImage Picture(Kind kind,int pose,int density=3)
++    internal static ModImage Picture(Kind kind,int pose,int density=3,bool shadow=false)
+     {
+-        if(Pictures[(int)kind,pose,density] is {} cached)return cached;
++        int index=(int)kind+(shadow?(int)Kind.Tortoise+1:0);
++        if(Pictures[index,pose,density] is {} cached)return cached;
+         if(density<3)
+         {
+             // The game has no fractional sprite alpha. Fade in four
+             // pixel steps while keeping the same silhouette and anchor.
+-            var pixels=Picture(kind,pose).GetPixels();
++            var pixels=Picture(kind,pose,3,shadow).GetPixels();
+             for(int i=0;i<pixels.Length;i++)
+             {
+                 int row=(i/24)&1;
+                 if((((i&1)^row)*2+row)>density)pixels[i]=0;
+             }
+-            return Pictures[(int)kind,pose,density]=new ModImage(24,20,pixels);
++            return Pictures[index,pose,density]=new ModImage(24,20,pixels);
+         }
++        if(shadow)return Pictures[index,pose,density]=ShadowPicture(kind,pose);
+         var ink=new FieldInk(24,20);
+         // Ink, shadow, body, highlights, markings, accent, eye light.
+         uint[] p=kind switch
+@@ -179,6 +182,6 @@ internal sealed partial class FieldCritters
+                 Part(8,shell,"...00000...","..0344430..",".032113230.","03213331230","02213431220","01221112210","04433333440",".000000000.");
+                 break;
+         }
+-        return Pictures[(int)kind,pose,density]=new ModImage(24,20,ink.Pixels);
++        return Pictures[index,pose,density]=new ModImage(24,20,ink.Pixels);
+     }
+ }
+diff --git b/src/Triforge.Api/Runtime/FieldCritters.Dark.cs b/src/Triforge.Api/Runtime/FieldCritters.Dark.cs
+new file mode 100644
+index 0000000..e5b3cc1
+--- /dev/null
++++ b/src/Triforge.Api/Runtime/FieldCritters.Dark.cs
+@@ -0,0 +1,96 @@
++using System;
++using Triforge.Api;
++
++namespace Triforge.Modding;
++
++internal sealed partial class FieldCritters
++{
++    // Explicit campaign/pair membership wins over the tileset. On a standalone
++    // painting the local dark soils also work without generating a second map.
++    internal static int ShadowRegion(bool? dark,int soil)
++    {
++        if(dark==false)return 0;
++        if(soil is >=10 and <=15)return soil;
++        if(dark!=true)return 0;
++        return soil switch { 2 or 3=>11,4 or 5=>12,6 or 7=>13,_=>10 };
++    }
++
++    internal static Kind ShadowKind(int region,bool wet,bool tree,bool flower,bool crystal,int roll,bool night)
++    {
++        // Leave space for the local fauna even when a biome is densely planted.
++        if(crystal && roll<40)return Kind.Beetle;
++        if(flower && roll>=78)return Kind.Butterfly;
++        if(wet && roll is >=40 and <61)return night?Kind.Firefly:Kind.Dragonfly;
++        if(tree && region is 10 or 13 && roll is >=61 and <75)return night?Kind.Owl:Kind.Squirrel;
++        return (region,night) switch
++        {
++            (10,false)=>roll<30?Kind.Rabbit:roll<58?Kind.Squirrel:roll<82?Kind.Butterfly:Kind.Fox,
++            (10,true)=>roll<33?Kind.Butterfly:roll<58?Kind.Owl:roll<89?Kind.Fox:Kind.Firefly,
++            (11,false)=>roll<42?Kind.Wren:roll<70?Kind.Beetle:roll<87?Kind.Lizard:Kind.Rabbit,
++            (11,true)=>roll<34?Kind.Owl:roll<60?Kind.Beetle:roll<80?Kind.Fox:Kind.Wren,
++            (12,false)=>roll<38?Kind.Dragonfly:roll<74?Kind.Tortoise:roll<91?Kind.Butterfly:Kind.Rabbit,
++            (12,true)=>roll<37?Kind.Firefly:roll<63?Kind.Dragonfly:roll<82?Kind.Tortoise:Kind.Butterfly,
++            (13,false)=>roll<39?Kind.Fox:roll<63?Kind.Rabbit:roll<80?Kind.Wren:Kind.Beetle,
++            (13,true)=>roll<37?Kind.Fox:roll<72?Kind.Owl:roll<89?Kind.Firefly:Kind.Butterfly,
++            (14,false)=>roll<48?Kind.Beetle:roll<73?Kind.Butterfly:roll<90?Kind.Dragonfly:Kind.Fox,
++            (14,true)=>roll<27?Kind.Beetle:roll<56?Kind.Butterfly:roll<78?Kind.Firefly:Kind.Fox,
++            (15,false)=>roll<54?Kind.Lizard:roll<82?Kind.Wren:Kind.Beetle,
++            (15,true)=>roll<38?Kind.Lizard:roll<64?Kind.Wren:roll<82?Kind.Beetle:Kind.Firefly,
++            _=>Kind.None
++        };
++    }
++
++    private static readonly LightColor Mint=new(.42f,1.09f,.97f),Violet=new(.88f,.47f,1.15f),
++        Ice=new(.38f,.93f,1.18f),Ember=new(1.12f,.54f,.23f),Rose=new(1.18f,.45f,.81f);
++
++    private static void ShadowMotion(Resident r,int x,int y,ref int frame,ref int z)
++    {
++        int t=r.Age,side=r.Right?-1:1;
++        float pulse=1-Math.Abs(t%96-48)/48f;
++        float ink=r.Ink/16f;
++        switch(r.Species)
++        {
++            case Kind.Butterfly:
++                frame=(t/7)&3;
++                z=7+Math.Abs(t/5%12-6);
++                Sunlight.CritterGlow(x,y-z-6,18,ink*(.58f+.37f*pulse),Mint);
++                break;
++            case Kind.Dragonfly:
++                Sunlight.CritterGlow(x+side*4,y-z-5,12,ink*(.51f+.33f*pulse),Rose);
++                break;
++            case Kind.Firefly:
++                frame=(t/10)&3;
++                Sunlight.CritterGlow(x,y-z-5,17,ink*(.32f+.65f*pulse),Violet);
++                break;
++            case Kind.Beetle:
++                // A glint travels across the shell only once every few seconds.
++                int glint=t%173;
++                if(glint<10)frame=glint<4?4:5;
++                Sunlight.CritterGlow(x,y-6,13,ink*(glint<10?.96f:.36f),Violet);
++                break;
++            case Kind.Fox:
++                // Float the split tails at rest, and bound when startled.
++                if(r.Run==0)frame=t/22&1;
++                z=r.Alert>0?1+Math.Abs(t%8-4)/2:t/24&1;
++                Sunlight.CritterGlow(x+side*6,y-z-7,20,ink*(.44f+.37f*pulse),Ice);
++                break;
++            case Kind.Lizard:
++                Sunlight.CritterGlow(x+side*8,y-4,11,ink*(r.Alert>0?.95f:.28f+.2f*pulse),Ember);
++                break;
++            case Kind.Tortoise:
++                Sunlight.CritterGlow(x+side*2,y-9,11,ink*(.32f+.3f*pulse),Mint);
++                break;
++        }
++    }
++}
++
++// Use the same per-picture pool as window light. It is cleared by Begin,
++// moves with the view, and uses no combat sprites or persistent light slots.
++internal static partial class Sunlight
++{
++    internal static void CritterGlow(int x,int y,int radius,float intensity,LightColor color)
++    {
++        if(!Active || _now.Night<=.01f || intensity<=0)return;
++        Lamps.Add(new(x,y,radius,intensity*_now.Night,color));
++    }
++}
+diff --git b/src/Triforge.Api/Runtime/FieldCritters.DarkArt.cs b/src/Triforge.Api/Runtime/FieldCritters.DarkArt.cs
+new file mode 100644
+index 0000000..c15eb4f
+--- /dev/null
++++ b/src/Triforge.Api/Runtime/FieldCritters.DarkArt.cs
+@@ -0,0 +1,150 @@
++using Triforge.Api;
++
++namespace Triforge.Modding;
++
++internal sealed partial class FieldCritters
++{
++    // The same 24 x 20 canvas, foot position and motion states as the ordinary
++    // residents. Each silhouette has its own palette and articulated parts.
++    private static ModImage ShadowPicture(Kind kind,int pose)
++    {
++        var ink=new FieldInk(24,20);
++        uint[] p=kind switch
++        {
++            Kind.Butterfly=>[0x211734,0x42316e,0x51648e,0x32b3a4,0x81f7cb,0xef9dc6,0xf8e891,0xf7ffdf],
++            Kind.Dragonfly=>[0x201636,0x402266,0x7144a3,0x5586d9,0x52e6f7,0xd34bad,0xff94ef,0xffe9fc],
++            Kind.Firefly=>[0x2d1c54,0x483298,0x7366de,0x5788ec,0x7bf6ff,0xc593ff,0xffc1ff,0xfff8ff],
++            Kind.Beetle=>[0x20152c,0x382344,0x674077,0xa35ed3,0xe59af5,0x685adc,0x7de9ff,0xfff6ff],
++            Kind.Wren=>[0x1a172a,0x34273b,0x584253,0x99514a,0xf27a37,0xc24a33,0xffc45b,0xfff1ae],
++            Kind.Owl=>[0x21192d,0x392349,0x5a3d69,0x956889,0xcfa69a,0xef5a7e,0xffbf62,0xffefca],
++            Kind.Rabbit=>[0x241933,0x4a3058,0x785d98,0xb099c1,0xe6d2d9,0xcf598b,0xff91bf,0xfff3de],
++            Kind.Squirrel=>[0x22172e,0x43233a,0x77405f,0xa75180,0xd88291,0x8a91c1,0xffc17a,0xffecd3],
++            Kind.Fox=>[0x191c36,0x2e335e,0x355e98,0x488bbd,0x6dd6de,0x8094f0,0x89ffe9,0xecfff6],
++            Kind.Lizard=>[0x25152b,0x3a2a43,0x54405d,0x9e3737,0xf5622d,0xe53d2d,0xffb234,0xffef99],
++            _=>[0x191e32,0x273349,0x336161,0x438955,0x8fbc58,0x47bfb1,0x8df8cb,0xeeffbf]
++        };
++        void Part(int x,int y,params string[] rows)
++        {
++            for(int j=0;j<rows.Length;j++)
++            for(int i=0;i<rows[j].Length;i++)
++            {
++                int c=rows[j][i]-'0';
++                if((uint)c<p.Length)ink.Dot(x+i,y+j,p[c]);
++            }
++        }
++        bool blink=pose==1,stride=pose==3;
++        switch(kind)
++        {
++            case Kind.Butterfly: // Moon moth, paired eyespots and trailing hindwings
++                if(pose is 0 or 2)
++                {
++                    Part(4,5,".0000......0000.","047440....044740","0433340..0433340","0326234004326230",
++                        "0122133553312210",".01234077043210.","..034006600430..","..0420.44.0240..","..040..00..040..",
++                        ".040........040.",".0............0.");
++                    if(pose==2){ink.Dot(6,15,p[4]);ink.Dot(17,15,p[4]);}
++                }
++                else if(pose==1)
++                    Part(7,4,".00....00.","0440..0440","0733003370",".32300323.",".02655620.",".02377320.",
++                        "..036630..","..040040..","..40..04..","..0....0..");
++                else Part(9,4,".0..0.","040040","073370","032230","013310",".0770.",".0660.",".0440.",".0..0.");
++                Part(10,4,"6..6",".00.",".66.");
++                break;
++            case Kind.Dragonfly: // Veilwing
++                if((pose&1)==0)
++                    Part(6,4,".00......00.","0470....0760",".0340..0650.","..03400650..","...023350...",
++                        "....0110....","...035530...","..04600660..",".0740..0670.","..00....00..");
++                else Part(4,7,"0000.......000","074430..005670",".003440556600.","..0033555500..");
++                Part(4,9,".000...........","0744000000000..","054433252356670",".000000000000..");
++                ink.Dot(20,pose<2?11:10,p[4]);
++                break;
++            case Kind.Firefly: // Lantern wisp
++                if(pose==2){ink.Gem(12,12,4,p[2]);ink.Dot(7,12,p[5]);ink.Dot(17,12,p[4]);}
++                if(pose==0)Part(10,10,"..5.",".040","0470",".40.");
++                else
++                {
++                    Part(9,9,"..050.",".05440","024774","047774",".04450","..00..");
++                    Part(pose==1?13:10,6,pose==1?"..4":".5.","..5",".50");
++                }
++                break;
++            case Kind.Beetle: // Crystal beetle
++                Part(5,11,stride?"0....0.....0.":".0..0.....0..",".00000000000.","0760122112110",
++                    "001112221110.",stride?"..0010010010.":".010.01.010..",stride?".00..0....00.":"00...00...00.");
++                Part(8,5,"....0....","...070...",".0.0460..","0460430.0","064343046",
++                    ".03323250","023212210","012225110",".011110..");
++                if(pose==4){ink.Gem(12,6,1,p[7]);ink.Dot(12,4,p[6]);}
++                if(pose==5)ink.Gem(15,9,1,p[7]);
++                break;
++            case Kind.Wren: // Ash swift
++                Part(12,8,"......00","....020.",".00020..","01110...","..00110.",".....00.");
++                Part(5,8,"..0000....",".022210..0","0670200001","0401442110",".06441110.","..065110..","...0000...");
++                if(pose==4)Part(10,3,"......00","....0620","..00420.",".04410..","022210..","02110...","0110....",".00.....");
++                else if(pose==5)Part(9,10,".000...","02210..","012110.",".04410.","..04620","....040","......0");
++                else{Part(10,10,".00000","022240","01440.",".000..");Part(8,15,stride?"0..0.":".0.0.","00.00");}
++                if(blink)Part(6,10,"000");
++                break;
++            case Kind.Owl: // Bone mask
++                if(pose>=4)for(int i=0;i<8;i++)
++                {
++                    int b=pose==4?8-i/2:8+i/2;
++                    foreach(int a in new[]{7-i,16+i})
++                    {
++                        ink.Rect(a,b,1,7-i/2,p[0]);ink.Rect(a,b+1,1,4-i/2,p[i%2==0?2:1]);
++                        ink.Dot(a,b+1,p[4]);if((i&1)!=0)ink.Dot(a,b+4-i/2,p[3]);
++                    }
++                }
++                Part(7,9,"..000000..",".02344320.","0123443210","0122342210","0112332110",".01211210.","..011110..","..06..60..");
++                Part(5,2,".0..........0.",".030......030.",".023000000320.","..0247777420..","..0744114470..",
++                    "..0400110040..","..0750660570..","...04744740...","....010010....",".....0..0.....");
++                if(blink)Part(8,8,"00....00");
++                break;
++            case Kind.Rabbit: // Briar hare
++                Part(stride?4:7,14,stride?".000....00000":"0000.0000.",stride?"0430...023330":"0433034430",stride?".00.....0000.":".00000000.");
++                Part(10,9,"..0000....",".043330.00","0433333060","0433322050","023322210.","01232210..",".011110...");
++                if(stride || blink)Part(6,5,"......0..0","...0006360",".03455300.","..03300...");
++                else Part(6,1,"..0...0..",".030.030.","045003650","03504530.","0530350..",".03030...",".0330....");
++                Part(4,8,"..000000.",".03444330","034433230","060012210","050444320",".04444210","..01110..");
++                if(blink)Part(5,11,"00");
++                break;
++            case Kind.Squirrel: // Curl of thorns
++                Part(12,blink?4:3,"....00...0.","..00440030.",".0343334300","0432101230.",
++                    "03210503210","0321060320.",".02300120..","00333000...","..022330...","...012330..","....01210..",".....000...");
++                Part(7,10,"...0000...","..0333200.",".043333220",".063222210",".04421110.","..011100..");
++                Part(4,blink?7:6,"..00.00..","..03030..",".0343330.","04062220.","00302210.",".0464410.","..01410..");
++                Part(stride?5:7,14,stride?"000...00000":"000.00000",stride?"030...03330":"030.03330",stride?"00.....000.":"00...000.");
++                break;
++            case Kind.Fox: // Spectral fox, two separately moving tail tips
++                if(blink || stride)
++                    Part(13,5,"........6..",".......74..","......460..","....0430..6","..04320.074",
++                        ".0432006430","0333034320.","023343210..","01122210...","..0000.....");
++                else Part(13,4,".........6.","........740",".......460.",".....0430..",
++                    "...04430...","..04320...6",".0432000674","0333364430.","023332210..","01122100...","..000......");
++                Part(stride?5:7,13,stride?".00.....0000":"00....000",stride?"020....01210":"20....020",stride?"010....0110.":"10....010",stride?"00......00..":"00....00.");
++                Part(6,9,"..00000000.",".0444443320","06333322220","06433222210",".044411110.","..000000...");
++                Part(2,3,"..0....0..","..04..060.","..0200430.",".03434420.",".043233220",
++                    ".031121210",".076023410","0441646610","004776610.",".0006410..","....000...");
++                if(pose is 1 or 3)ink.Dot(19,5,p[6]);
++                break;
++            case Kind.Lizard: // Cinder skink
++                Part(stride?7:8,10,".00...00.",".00...00.");
++                Part(9,11,".00000.........","01344330000..6.","032226644440640",
++                    "02211122223640.","0100000000000..");
++                Part(4,10,"..0000.",".076220","0260120","0223340","044610.",".0000..");
++                Part(stride?7:9,15,".00..00.","00....00");
++                if(blink)Part(1,14,"55.4","..4.");
++                else ink.Dot(22,11,p[7]);
++                break;
++            case Kind.Tortoise: // Mossback and its luminous toadstools
++                if(pose!=4)
++                {
++                    Part(4,11,".0000.","076330","060210","043310",".0010.");
++                    Part(stride?7:8,15,".00....00.","030....030");
++                    if(blink)Part(5,13,"00");
++                }
++                int btm=pose==4?9:8;
++                Part(8,btm,"...00000...","..0433430..",".034222330.","03421342130","02323123210","01221112210","04333333440",".000000000.");
++                Part(9,btm-4,"..000....",".06750...","0655560.6","..070..50","..040.070");
++                break;
++        }
++        return new ModImage(24,20,ink.Pixels);
++    }
++}
+diff --git a/src/Triforge.Api/Runtime/FieldCritters.cs b/src/Triforge.Api/Runtime/FieldCritters.cs
+index 4389b59..968ac97 100644
+--- a/src/Triforge.Api/Runtime/FieldCritters.cs
++++ b/src/Triforge.Api/Runtime/FieldCritters.cs
+@@ -26,7 +26,8 @@ internal sealed partial class FieldCritters
+     private byte Cell(int x,int y)=>(uint)x<_width && (uint)y<_height?_floor[y*_width+x]:(byte)0;
+ 
+     internal static FieldCritters Plan(BookMap map,Dictionary<int,FieldTerrain.Mark> marks,
+-        Dictionary<int,FieldTerrain.Mark> foreground,int[] lower,int[] upper,List<int> solid,int[] types,EventBook events)
++        Dictionary<int,FieldTerrain.Mark> foreground,int[] lower,int[] upper,List<int> solid,int[] types,EventBook events,
++        List<FieldTerrain.Book.Pair> pairs=null)
+     {
+         if(map.Width<4 || map.Height<4 || marks.Count==0)return null;
+         var field=new FieldCritters(map);
+@@ -68,9 +69,13 @@ internal sealed partial class FieldCritters
+             for(int i=-radius;i<=radius;i++)Exclude(x+i,y+j);
+         }
+         string name=EventBook.FieldKey(map.Id);
++        var pair=pairs?.FirstOrDefault(p=>p.Light==map.Id || p.Dark==map.Id);
++        bool? dark=map.Campaign?.Dark;
++        if(dark==null && pair!=null)dark=pair.Dark==map.Id;
+         foreach(var e in events.Events)
+         {
+             if(e.Map!=name)continue;
++            if(e.Discovery==3)dark??=true;
+             // The portal artwork extends well past its touch trigger.
+             if(e.Discovery!=0){Margin(e.X,e.Y,2);Exclude(e.X,e.Y+3);continue;}
+             if(e.RoadGate!=null || e.DungeonGate!=null || e.Pages.Any(p=>p.Trigger==EventTrigger.Touch ||
+@@ -79,11 +84,12 @@ internal sealed partial class FieldCritters
+             else Exclude(e.X,e.Y);
+         }
+         if(map.FormDens!=null)foreach(var d in map.FormDens)Margin(d.X,d.Y,1);
+-        field.Settle(marks);
++        if(map.Look is >=64 and <128)dark??=true;
++        field.Settle(marks,dark);
+         return field._residents.Count==0?null:field;
+     }
+ 
+-    private void Settle(Dictionary<int,FieldTerrain.Mark> marks)
++    private void Settle(Dictionary<int,FieldTerrain.Mark> marks,bool? dark)
+     {
+         int step=Math.Max(8,(int)Math.Ceiling(Math.Sqrt(_floor.Length/192d)));
+         var random=new Random(unchecked(17371*_map+_width*317+_height*47));
+@@ -104,7 +110,7 @@ internal sealed partial class FieldCritters
+             if(seen==0)continue;
+             int px=x*16+8,py=y*16+9;
+             if(_residents.Exists(r=>Math.Abs(r.HomeX-px)<56 && Math.Abs(r.HomeY-py)<48))continue;
+-            bool wet=false,tree=false,flower=false;
++            bool wet=false,tree=false,flower=false,crystal=false;
+             for(int dy=-2;dy<=2;dy++)
+             for(int dx=-2;dx<=2;dx++)
+             {
+@@ -112,14 +118,19 @@ internal sealed partial class FieldCritters
+                 if((uint)a>=_width || (uint)b>=_height)continue;
+                 wet|=Cell(a,b)==Pond;
+                 if(!marks.TryGetValue(b<<16|a,out var m) || m==null)continue;
++                crystal|=(m.Terrain is "wild:tree" or "wild:plant") && m.Plant is 19 or 24 or 27;
+                 tree|=m.Terrain=="wild:tree";
+                 flower|=m.Terrain=="wild:plant" && m.Plant is 5 or 21 or 22;
+             }
+             int biome=marks[y<<16|x].Biome;
+-            int roll=random.Next(100);
+-            var day=DayKind(biome,wet,tree,flower,roll);
+-            var night=NightKind(biome,wet,tree,random.Next(100));
+-            _residents.Add(new Resident(px,py,Cell(x,y),day,night,random.Next()));
++            // Use exactly the original two rolls, including on a mixed or paired map.
++            int roll=random.Next(100),evening=random.Next(100);
++            int region=ShadowRegion(dark,biome);
++            var day=region==0?DayKind(biome,wet,tree,flower,roll):
++                ShadowKind(region,wet,tree,flower,crystal,roll,false);
++            var night=region==0?NightKind(biome,wet,tree,evening):
++                ShadowKind(region,wet,tree,flower,crystal,evening,true);
++            _residents.Add(new Resident(px,py,Cell(x,y),day,night,random.Next(),region));
+         }
+     }
+ 
+@@ -144,9 +155,11 @@ internal sealed partial class FieldCritters
+         return roll<(tree?45:22)?Kind.Owl:roll<66?Kind.Firefly:roll<86?Kind.Fox:Kind.Rabbit;
+     }
+ 
+-    private sealed class Resident(int x,int y,byte level,Kind day,Kind night,int seed)
++    private sealed class Resident(int x,int y,byte level,Kind day,Kind night,int seed,int region=0)
+     {
+         internal readonly int HomeX=x,HomeY=y;
++        internal readonly int Region=region;
++        internal bool Shadow=>Region!=0;
+         internal readonly byte Level=level;
+         internal readonly Kind Day=day,Night=night;
+         internal readonly Random Dice=new(seed);
+@@ -180,12 +193,13 @@ internal sealed partial class FieldCritters
+         internal bool Winged=>Species is Kind.Butterfly or Kind.Firefly or Kind.Dragonfly;
+         internal bool Bird=>Species is Kind.Wren or Kind.Owl;
+         internal bool Air=>Bird && (Alert>0 || Height>0);
+-        internal Kind Choose(bool dark,VillageSky weather)
++        internal Kind Choose(bool atNight,VillageSky weather)
+         {
+-            var kind=dark?Night:Day;
++            var kind=atNight?Night:Day;
+             if(weather is VillageSky.Blizzard or VillageSky.Thunder)return Kind.None;
+             if(weather is VillageSky.Snow && kind is not (Kind.Rabbit or Kind.Fox or Kind.Owl or Kind.Wren))return Kind.None;
+-            if(weather==VillageSky.Rain && kind is (Kind.Butterfly or Kind.Lizard or Kind.Firefly))return Kind.None;
++            if(weather==VillageSky.Rain && kind is (Kind.Butterfly or Kind.Lizard or Kind.Firefly) &&
++                !(Shadow && kind==Kind.Firefly))return Kind.None;
+             return kind;
+         }
+     }
+diff --git a/src/Triforge.Api/Runtime/FieldTerrain.cs b/src/Triforge.Api/Runtime/FieldTerrain.cs
+index 8416f8f..f218e55 100644
+--- a/src/Triforge.Api/Runtime/FieldTerrain.cs
++++ b/src/Triforge.Api/Runtime/FieldTerrain.cs
+@@ -280,7 +280,7 @@ internal sealed partial class FieldTerrain
+                 }
+             }
+         }
+-        field._critters=FieldCritters.Plan(m,marks,foreground,lower,upper,solid,types,MapEventRunner.Instance.Book);
++        field._critters=FieldCritters.Plan(m,marks,foreground,lower,upper,solid,types,MapEventRunner.Instance.Book,book.WorldPairs);
+         Fields[world]=field;
+         Game.Log.Write("Terrain",$"Field {m.Id}, {field._props.Count} standing cells, {field._waves.Count} animated banks, {raised} separated upper cells");
+     }

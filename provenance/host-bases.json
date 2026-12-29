@@ -1,0 +1,30 @@
+{
+  "AllCritters": [
+    {
+      "path": "src/Triforge.Api/Runtime/FieldTerrain.cs",
+      "sha256": "f7c41f7d612049bb4129c0caf92cdfb8c7546ae4b90f3fbf76149cf8dc4df0d9"
+    },
+    {
+      "path": "src/Triforge.Api/Runtime/ModHooks.cs",
+      "sha256": "8ddb4fd622c2baccfe63220fe57be02d04d834f50fbc70c536fd604fe432a7f9"
+    },
+    {
+      "path": "src/Triforge.Api/Services/Inventory.cs",
+      "sha256": "3876388d675daede5c4ad24df44d6aaee3fcbf7fd481e1c1d90aacff9e53a293"
+    }
+  ],
+  "CritterCare": [
+    {
+      "path": "src/Triforge.Api/Runtime/FieldCritters.cs",
+      "sha256": "f0305ab79c4d0cc7ed3e61c99d1bcc6d30013eca3c1029841d16bd77ea38c176"
+    },
+    {
+      "path": "src/Triforge.Api/Runtime/ModHooks.cs",
+      "sha256": "8ddb4fd622c2baccfe63220fe57be02d04d834f50fbc70c536fd604fe432a7f9"
+    },
+    {
+      "path": "src/Triforge.Api/Services/Inventory.cs",
+      "sha256": "3876388d675daede5c4ad24df44d6aaee3fcbf7fd481e1c1d90aacff9e53a293"
+    }
+  ]
+}

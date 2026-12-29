@@ -1,0 +1,17 @@
+Licensing scope for this review snapshot
+=======================================
+
+This repository preserves the original Critters implementation for review.
+No additional reuse, redistribution, or sublicensing license is granted here
+for Critters-specific additions, including their procedural artwork.
+Public availability is not a new open-source license for those additions.
+Contact the repository owner before reusing them outside this review.
+
+Existing rights in upstream material are unchanged. TriForge code and context
+covered by its MIT license retain that license and attribution. The complete
+upstream license is reproduced in licenses/Triforge-LICENSE and upstream
+third-party notices in licenses/Triforge-THIRD-PARTY-NOTICES.txt.
+
+No Nintendo ROM, extracted game data, music, or other proprietary game assets
+are included or licensed by this repository. This is not an official TriForge
+or Nintendo release. See docs/LICENSING.md for the review scope and exclusions.
